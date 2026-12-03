@@ -23,6 +23,7 @@ h1{font-size:19px;margin:0;font-weight:600}
 @media(min-width:960px){.wrap{grid-template-columns:minmax(0,1fr) 340px;align-items:start}}
 .stage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 canvas{width:100%;height:auto;display:block;border-radius:8px;background:#111}
+canvas.tall{max-width:420px;margin:0 auto}
 .hint{color:var(--mute);font-size:13px;margin:8px 2px 0}
 .hint.warn{color:var(--warn)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:16px}
@@ -57,7 +58,7 @@ input:focus-visible,button:focus-visible,.drop:focus-visible{outline:2px solid v
     <div><span class="lab">الشكل</span>
       <div class="chips" id="modes"><button class="chip" data-v="text" aria-pressed="true">مع العنوان</button><button class="chip" data-v="plain" aria-pressed="false">الكتاب فقط</button></div></div>
     <div><span class="lab">المقاس</span>
-      <div class="chips" id="sizes"><button class="chip" data-v="wide" aria-pressed="true">للمقال 16:9</button><button class="chip" data-v="sq" aria-pressed="false">مربع 1:1</button></div></div>
+      <div class="chips" id="sizes"><button class="chip" data-v="wide" aria-pressed="true">للمقال 16:9</button><button class="chip" data-v="sq" aria-pressed="false">مربع 1:1</button><button class="chip" data-v="story" aria-pressed="false">ستوري 9:16</button></div></div>
     <div id="textbox">
       <span class="lab">عنوان الكتاب</span><input type="text" id="title" value="عالم يشبهنا">
       <span class="lab">المؤلف</span><input type="text" id="author" value="مجموعة قصصية">
@@ -114,11 +115,11 @@ function wrap(text,maxW,size,maxLines){
   return{lines:[text],s:size*.62,fam};
 }
 function draw(){
-  const sq=st.size==='sq',W=(sq?1080:1200)*S,H=(sq?1080:675)*S;cv.width=W;cv.height=H;
+  const sq=st.size==='sq',story=st.size==='story',vert=sq||story,W=(vert?1080:1200)*S,H=(sq?1080:story?1920:675)*S;cv.width=W;cv.height=H;cv.classList.toggle('tall',story);
   const img=st.cover,a=accent(img),txt=st.mode==='text';
   const wall=tone(a,.085,.5),floor=tone(a,.05,.45),light=tone(a,.72,.7),warm=tone(a,.6,.75),bright=tone(a,.9,.6);
-  const hz=Math.round(H*(sq?(txt?.6:.74):.78)),ch=Math.round(H*(sq?(txt?.5:.62):(txt?.74:.72))),B=book(img,ch),bw=B.cw+B.th+4;
-  const cx=Math.round(W*(sq?.5:(txt?.7:.5))),bx=cx-bw/2,by=hz-ch;
+  const hz=Math.round(H*(story?(txt?.46:.54):sq?(txt?.6:.74):.78)),ch=Math.round(H*(story?(txt?.31:.38):sq?(txt?.5:.62):(txt?.74:.72))),B=book(img,ch),bw=B.cw+B.th+4;
+  const cx=Math.round(W*(vert?.5:(txt?.7:.5))),bx=cx-bw/2,by=hz-ch;
   ctx.fillStyle=css(wall);ctx.fillRect(0,0,W,H);
   const fg=ctx.createLinearGradient(0,hz,0,H);fg.addColorStop(0,css(floor));fg.addColorStop(1,css(floor.map(v=>v*.4)));ctx.fillStyle=fg;ctx.fillRect(0,hz,W,H-hz);
   glowRect(bx-40*S,by-50*S,bw+80*S,ch+50*S,180*S,css(warm,.95));
@@ -126,16 +127,16 @@ function draw(){
   glowEllipse(cx,hz+40*S,400*S,70*S,90*S,css(light,.6));
   ctx.fillStyle=css(light,.2);ctx.fillRect(0,hz-S,W,2*S);
   const rf=mk(bw,ch),rx=rf.getContext('2d');rx.translate(0,ch);rx.scale(1,-1);rx.drawImage(B.c,0,0);rx.setTransform(1,0,0,1,0,0);rx.globalCompositeOperation='destination-in';const rg=rx.createLinearGradient(0,0,0,ch*.35);rg.addColorStop(0,'rgba(0,0,0,.28)');rg.addColorStop(1,'rgba(0,0,0,0)');rx.fillStyle=rg;rx.fillRect(0,0,bw,ch);
-  if(!sq)ctx.drawImage(rf,0,0,bw,Math.min(ch*.35,H-hz),bx,hz+4*S,bw,Math.min(ch*.35,H-hz));
+  if(!vert)ctx.drawImage(rf,0,0,bw,Math.min(ch*.35,H-hz),bx,hz+4*S,bw,Math.min(ch*.35,H-hz));
   glowEllipse(cx,hz+2*S,bw/2+10*S,12*S,20*S,'rgba(0,0,0,.75)');
   ctx.drawImage(B.c,bx,by);
   const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
   const acc=a.neutral||a.s<.25?'#d7b45f':css(tone(a,.75,.6));
   ctx.direction='rtl';ctx.textBaseline='alphabetic';
   const title=document.getElementById('title').value.trim(),author=document.getElementById('author').value.trim();
-  const lw=(sq?190:204)*S,lh=lw*84/360;
+  const lw=(sq?190:story?220:204)*S,lh=lw*84/360,bm=story?420*S:56*S;
   if(txt){
-    if(!sq){
+    if(!vert){
       const r=Math.round(W*.47);let y=Math.round(H*.27);
       ctx.textAlign='right';ctx.font=`400 ${22*S}px "Noto Kufi Arabic",sans-serif`;ctx.fillStyle=acc;ctx.fillText('مراجعة',r,y);
       ctx.fillRect(r-60*S,y+14*S,60*S,3*S);y+=86*S;
@@ -147,16 +148,16 @@ function draw(){
       ctx.textAlign='center';
       const w=title?wrap(title,W-180*S,50*S,2):null;ctx.direction="rtl";
       const kH=22*S,kGap=18*S,tH=w?w.s*1.3*w.lines.length:0,aH=author?44*S:0,sH=st.rating?44*S:0;
-      const top=hz+44*S,bottom=H-56*S-lh-34*S,total=kH+kGap+tH+aH+sH;
+      const top=hz+44*S,bottom=H-bm-lh-34*S,total=kH+kGap+tH+aH+sH;
       let y=top+Math.max(0,(bottom-top-total)/2)+kH;
       ctx.font=`400 ${22*S}px "Noto Kufi Arabic",sans-serif`;ctx.fillStyle=acc;ctx.fillText('مراجعة',W/2,y);
       ctx.fillRect(W/2-30*S,y+14*S,60*S,3*S);y+=kGap;
       if(w){ctx.font=`700 ${w.s}px ${w.fam}`;ctx.direction=isLatin(title)?'ltr':'rtl';ctx.fillStyle='#fff';w.lines.forEach(l=>{y+=w.s*1.15;ctx.fillText(l,W/2,y);y+=w.s*.15});ctx.direction='rtl'}
       if(author){y+=aH;ctx.font=`400 ${26*S}px "Noto Kufi Arabic",sans-serif`;ctx.fillStyle='rgba(225,229,238,.85)';ctx.fillText(author,W/2,y-8*S)}
       if(st.rating){y+=sH;ctx.font=`${32*S}px serif`;ctx.fillStyle=acc;ctx.fillText('★'.repeat(st.rating)+'☆'.repeat(5-st.rating),W/2,y-4*S)}
-      ctx.drawImage(st.logo,W/2-lw/2,H-56*S-lh,lw,lh);
+      ctx.drawImage(st.logo,W/2-lw/2,H-bm-lh,lw,lh);
     }
-  } else ctx.drawImage(st.logo,W/2-lw/2,H-62*S-lh,lw,lh);
+  } else ctx.drawImage(st.logo,W/2-lw/2,H-(story?bm:62*S)-lh,lw,lh);
 }
 const hint=document.getElementById('hint');
 function setCover(src,name){load(src).then(i=>{st.cover=i;st.name=name||'sample';
@@ -180,7 +181,7 @@ document.getElementById('save').addEventListener('click',()=>{
   const note=document.getElementById('savenote');
   cv.toBlob(async blob=>{
     const t=document.getElementById('title').value.trim();
-    const name='review-'+((st.mode==='text'&&t)||st.name).replace(/[\\/:*?"<>|\s]+/g,'-')+(st.size==='sq'?'-square':'')+'.png';
+    const name='review-'+((st.mode==='text'&&t)||st.name).replace(/[\\/:*?"<>|\s]+/g,'-')+(st.size==='sq'?'-square':st.size==='story'?'-story':'')+'.png';
     if(dl){try{await dl.save({filename:name,data:blob});note.textContent='حُفظت الصورة.';return}catch(e){}}
     const url=URL.createObjectURL(blob);
     if(!window.claude){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();note.textContent='حُفظت الصورة في مجلد التنزيلات.';return}
