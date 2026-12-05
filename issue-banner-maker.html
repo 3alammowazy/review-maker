@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صانع ترويسة العدد</title>
+<style>
+  body { font-family: 'Noto Naskh Arabic', 'Amiri', 'Tahoma', serif; background: #f4f4f4; margin: 0; padding: 20px; direction: rtl; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; max-width: 1200px; margin: 0 auto 16px; }
+  label { display: block; font-size: 15px; color: #333; margin-bottom: 4px; }
+  input { font: inherit; font-size: 17px; padding: 8px 10px; border: 1px solid #bbb; border-radius: 6px; width: 100%; box-sizing: border-box; }
+  .actions { max-width: 1200px; margin: 0 auto 16px; text-align: left; }
+  button { font: inherit; font-size: 17px; padding: 10px 22px; background: #26397a; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+  #banner {
+    position: relative;
+    width: 1200px;
+    height: 400px;
+    margin: 0 auto;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 48px 72px;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(160deg, #26397a 0%, #16214a 100%);
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .masthead { font-size: 64px; font-weight: 700; }
+  .issue { font-size: 26px; color: #9fc0ea; border: 2px solid #9fc0ea; border-radius: 999px; padding: 8px 26px; }
+  .rule { height: 2px; width: 220px; background: #e6c27a; margin: 0 0 18px auto; }
+  .month { font-size: 44px; text-align: right; }
+  .tagline { font-size: 24px; color: #9fc0ea; text-align: right; margin-top: 6px; }
+  #logo { position: absolute; left: 72px; bottom: 40px; width: 240px; }
+  #logo svg { width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <div>
+    <label for="issue">تصنيف العدد</label>
+    <input id="issue" value="العدد الأول" oninput="update()">
+  </div>
+  <div>
+    <label for="month">الشهر والسنة</label>
+    <input id="month" value="نوفمبر 2026" oninput="update()">
+  </div>
+  <div>
+    <label for="tag">سطر الوصف</label>
+    <input id="tag" value="مراجعات · مقالات · أجهزة القراءة" oninput="update()">
+  </div>
+</div>
+
+<div class="actions">
+  <button onclick="download()">تنزيل PNG</button>
+</div>
+
+<div id="banner">
+  <div class="top">
+    <div class="issue" id="issueOut">العدد الأول</div>
+    <div class="masthead">عالم موازٍ</div>
+  </div>
+  <div>
+    <div class="rule"></div>
+    <div class="month" id="monthOut">نوفمبر 2026</div>
+    <div class="tagline" id="tagOut">مراجعات · مقالات · أجهزة القراءة</div>
+  </div>
+  <div id="logo">
+    <svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="عالم موازٍ" viewBox="290 252 352 82"><defs><g id="gd0"><path d="M10.73 -33.25C10.48 -33.86 10.36 -34.52 10.36 -35.22C10.36 -35.91 10.48 -36.57 10.73 -37.17C10.99 -37.79 11.35 -38.32 11.8 -38.77C12.25 -39.22 12.79 -39.58 13.39 -39.84C14 -40.1 14.66 -40.23 15.36 -40.23C16.05 -40.23 16.71 -40.1 17.31 -39.84C17.93 -39.58 18.46 -39.22 18.91 -38.77C19.36 -38.32 19.72 -37.79 19.98 -37.17C20.24 -36.57 20.38 -35.91 20.38 -35.22C20.38 -34.52 20.24 -33.86 19.98 -33.25C19.72 -32.64 19.36 -32.12 18.91 -31.67C18.46 -31.22 17.93 -30.87 17.31 -30.61C16.71 -30.35 16.05 -30.22 15.36 -30.22C14.66 -30.22 14 -30.35 13.39 -30.61C12.79 -30.87 12.25 -31.22 11.8 -31.67C11.35 -32.12 10.99 -32.64 10.73 -33.25ZM19.69 -24.94L19.69 -3.31C19.69 -0.38 19.13 2.36 18.02 4.94C16.9 7.51 15.38 9.76 13.47 11.69C11.55 13.61 9.3 15.13 6.7 16.25C4.11 17.38 1.34 17.94 -1.59 17.94L-1.59 9.64C0.21 9.64 1.9 9.3 3.48 8.62C5.07 7.95 6.45 7.02 7.62 5.84C8.81 4.68 9.74 3.3 10.42 1.72C11.1 0.14 11.44 -1.53 11.44 -3.31L11.38 -3.31L11.38 -24.94ZM19.69 -24.94 "/></g><g id="gd1"><path d="M3.28 -44.62L11.61 -44.62L11.61 0L3.28 0ZM3.28 -44.62 "/></g><g id="gd2"><path d="M30.22 -8.33L35.97 -8.33L35.97 0L30.02 0C29.63 2.57 28.82 4.96 27.58 7.17C26.34 9.38 24.78 11.3 22.91 12.95C21.03 14.6 18.89 15.89 16.5 16.83C14.11 17.77 11.59 18.23 8.94 18.23L4.16 18.23L4.16 9.91L8.94 9.91C10.45 9.91 11.89 9.66 13.27 9.16C14.64 8.66 15.88 7.97 17 7.08C18.11 6.19 19.07 5.14 19.86 3.94C20.65 2.73 21.21 1.41 21.55 0L3.59 0L3.59 -17.73C3.61 -19.55 3.98 -21.27 4.69 -22.89C5.39 -24.5 6.35 -25.91 7.56 -27.09C8.77 -28.29 10.19 -29.23 11.81 -29.92C13.44 -30.61 15.16 -30.95 16.98 -30.95L30.22 -30.95ZM21.75 -22.67L16.98 -22.67C15.99 -22.67 15.12 -22.43 14.36 -21.95C13.61 -21.48 13 -20.86 12.55 -20.09C12.17 -19.38 11.98 -18.56 11.98 -17.66L11.91 -17.66L11.91 -8.33L21.75 -8.33ZM21.75 -22.67 "/></g><g id="gd3"><path d="M36.23 -4.09L36.31 -4.09C36.31 -2.27 35.97 -0.55 35.28 1.08C34.59 2.7 33.65 4.11 32.45 5.31C31.25 6.51 29.85 7.46 28.23 8.16C26.62 8.85 24.9 9.2 23.08 9.2L23.02 9.2C21.55 9.2 20.14 8.97 18.8 8.5C17.45 8.04 16.23 7.41 15.14 6.59C14.05 5.78 13.09 4.81 12.27 3.69C11.44 2.56 10.82 1.33 10.39 0L-1.11 0L-1.11 -8.33L9.84 -8.33L9.84 -11.38C9.84 -13.2 10.19 -14.92 10.89 -16.55C11.59 -18.17 12.54 -19.58 13.73 -20.77C14.93 -21.96 16.34 -22.91 17.97 -23.61C19.59 -24.32 21.32 -24.67 23.14 -24.67L36.23 -24.67ZM27.92 -16.34L23.14 -16.34C22.17 -16.34 21.3 -16.11 20.53 -15.64C19.77 -15.18 19.16 -14.57 18.72 -13.81C18.53 -13.43 18.39 -13.04 18.3 -12.64C18.21 -12.24 18.17 -11.82 18.17 -11.38L18.11 -11.38L18.11 -4.09C18.11 -3.24 18.31 -2.43 18.72 -1.66C19.14 -0.88 19.73 -0.27 20.48 0.2C21.24 0.67 22.11 0.91 23.08 0.91C23.98 0.91 24.82 0.67 25.58 0.2C26.35 -0.27 26.95 -0.88 27.38 -1.66C27.51 -1.95 27.62 -2.23 27.7 -2.52C27.8 -2.8 27.87 -3.11 27.92 -3.45ZM27.92 -16.34 "/></g><g id="gd4"></g><g id="gd5"><path d="M47.55 -8.33L47.55 0L40.88 0C40.49 1.26 39.89 2.45 39.09 3.56C38.29 4.69 37.33 5.66 36.22 6.5C35.1 7.33 33.86 7.99 32.48 8.47C31.11 8.96 29.66 9.2 28.12 9.2C26.63 9.2 25.21 8.97 23.86 8.5C22.5 8.04 21.27 7.4 20.17 6.58C19.07 5.75 18.11 4.77 17.3 3.61C16.48 2.46 15.88 1.21 15.47 -0.14C14.81 -0.11 14.19 0.05 13.61 0.33C13.04 0.61 12.54 0.97 12.11 1.42C11.68 1.87 11.34 2.39 11.09 2.98C10.84 3.59 10.72 4.21 10.72 4.84L10.72 16.28L2.5 16.28L2.5 4.84C2.5 3.08 2.82 1.42 3.47 -0.14C4.11 -1.71 4.99 -3.09 6.11 -4.28C7.22 -5.47 8.54 -6.42 10.06 -7.14C11.58 -7.86 13.21 -8.27 14.95 -8.39L14.95 -11.3C14.95 -13.13 15.3 -14.84 15.98 -16.44C16.67 -18.04 17.61 -19.44 18.8 -20.64C19.98 -21.84 21.38 -22.79 22.97 -23.48C24.57 -24.18 26.29 -24.53 28.12 -24.53L41.31 -24.53L41.31 -8.33ZM33.06 -16.28L28.12 -16.28C27.47 -16.28 26.84 -16.16 26.23 -15.91C25.64 -15.66 25.11 -15.31 24.66 -14.88C24.21 -14.44 23.85 -13.91 23.59 -13.3C23.34 -12.69 23.22 -12.02 23.22 -11.3L23.22 -4.03C23.22 -3.33 23.34 -2.68 23.59 -2.08C23.85 -1.48 24.2 -0.96 24.64 -0.5C25.09 -0.05 25.61 0.3 26.2 0.56C26.8 0.82 27.45 0.96 28.12 0.98C29.09 0.96 29.94 0.71 30.67 0.22C31.4 -0.26 31.98 -0.88 32.42 -1.66C32.5 -1.83 32.59 -2 32.69 -2.16C32.78 -2.32 32.85 -2.47 32.89 -2.61C32.95 -2.77 33.01 -2.91 33.06 -3.05ZM33.06 -16.28 "/></g><g id="gd6"><path d="M14.11 -13.3C14.11 -11.47 13.86 -9.75 13.36 -8.12C12.87 -6.5 12.06 -5.09 10.94 -3.89C9.82 -2.69 8.37 -1.74 6.58 -1.05C4.79 -0.35 2.6 0 0.03 0L0.03 -8.33C0.84 -8.33 1.52 -8.39 2.08 -8.52C2.63 -8.64 3.1 -8.81 3.5 -9.03C3.89 -9.26 4.22 -9.53 4.48 -9.84C4.74 -10.16 4.97 -10.5 5.17 -10.89C5.58 -11.64 5.78 -12.44 5.78 -13.3L5.78 -44.62L14.11 -44.62ZM14.11 -13.3 "/></g><g id="gd7"><path d="M12.05 -10.97C12.47 -10.16 13.07 -9.51 13.83 -9.03C14.6 -8.56 15.65 -8.33 16.98 -8.33L16.98 0C14.8 0 12.84 -0.35 11.12 -1.05C9.41 -1.74 7.97 -2.69 6.78 -3.89C5.59 -5.09 4.68 -6.5 4.05 -8.12C3.42 -9.75 3.11 -11.47 3.11 -13.3L3.11 -44.62L11.44 -44.62L11.44 -13.3C11.44 -12.89 11.49 -12.48 11.61 -12.08C11.72 -11.67 11.87 -11.3 12.05 -10.97ZM12.05 -10.97 "/></g><g id="gd8"><path d="M37.05 -8.33L37.05 0L-1.62 0L-1.62 -8.33L5.92 -8.33C5.54 -9.3 5.24 -10.26 5.03 -11.22C4.83 -12.18 4.73 -13.15 4.73 -14.14C4.73 -16.46 5.17 -18.7 6.05 -20.84C7.52 -24.21 9.96 -26.91 13.39 -28.97C15.22 -29.86 17.09 -30.43 18.98 -30.67C20.88 -30.91 22.88 -30.78 24.97 -30.28C28.96 -29.35 32.2 -27.28 34.69 -24.06L28.92 -17.66C26.98 -20.66 24.25 -22.16 20.73 -22.16C19.11 -22.16 17.72 -21.77 16.58 -21.02C13.5 -18.67 12.54 -15.68 13.67 -12.05C13.89 -11.25 14.18 -10.55 14.55 -9.92C14.91 -9.3 15.32 -8.77 15.77 -8.33ZM37.05 -8.33 "/></g></defs><g fill="#9fc0ea"><use href="#gd0" x="297.85" y="309.31"/><use href="#gd1" x="319.96" y="309.31"/><use href="#gd2" x="334.58" y="309.31"/><use href="#gd3" x="370.13" y="309.31"/><use href="#gd4" x="409.49" y="309.31"/><use href="#gd5" x="427.23" y="309.31"/><use href="#gd6" x="473.52" y="309.31"/><use href="#gd7" x="490.16" y="309.31"/><use href="#gd8" x="506.65" y="309.31"/></g><g transform="translate(560 258) scale(0.8)"><path fill="none" stroke="#9fc0ea" stroke-width="4.8" stroke-linecap="round" d="M50 51C43 42 28 39 8 41M50 51C57 42 72 39 92 41"/><path fill="none" stroke="#9fc0ea" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M50 66C42 54 26 51 4 55M50 66C58 54 74 51 96 55"/><path fill="#7fa6e6" d="M86 2C86 2 66 8 56 30C56 30 41 15 19 16C19 16 44 18 56 36L60 34C60 34 64 13 86 2Z"/></g></svg>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+  function update() {
+    document.getElementById('issueOut').textContent = document.getElementById('issue').value;
+    document.getElementById('monthOut').textContent = document.getElementById('month').value;
+    document.getElementById('tagOut').textContent = document.getElementById('tag').value;
+  }
+  function download() {
+    html2canvas(document.getElementById('banner'), { scale: 2, backgroundColor: null }).then(function (canvas) {
+      var a = document.createElement('a');
+      a.download = 'alam-mowazy-issue-banner.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+  }
+</script>
+</body>
+</html>
